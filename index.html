@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Padronizados — Internação</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #eeede9;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --green-bg: #eaf3de;
+    --green-text: #3b6d11;
+    --blue-bg: #e6f1fb;
+    --blue-text: #185fa5;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #e8e6df;
+      --text2: #a8a69e;
+      --text3: #6e6c66;
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.18);
+      --green-bg: #173404;
+      --green-text: #97c459;
+      --blue-bg: #042c53;
+      --blue-text: #85b7eb;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 16px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .header-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--blue-bg);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-icon svg { width: 20px; height: 20px; }
+
+  h1 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--text3);
+    pointer-events: none;
+  }
+
+  #busca {
+    width: 100%;
+    height: 44px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 16px;
+    padding: 0 44px 0 40px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  #busca:focus {
+    border-color: var(--blue-text);
+    background: var(--bg);
+    box-shadow: 0 0 0 3px rgba(24, 95, 165, 0.12);
+  }
+
+  #busca::placeholder { color: var(--text3); }
+
+  .clear-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: var(--bg3);
+    border-radius: 50%;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--text2);
+  }
+
+  .clear-btn.show { display: flex; }
+
+  main { padding: 16px 16px 40px; max-width: 640px; margin: 0 auto; }
+
+  .hint {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text3);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .hint-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    background: var(--bg3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .card-header {
+    padding: 14px 16px 12px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-header-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-green { background: var(--green-bg); }
+  .icon-blue  { background: var(--blue-bg);  }
+
+  .card-header-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .card-header-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .cat-section { padding: 0 16px; }
+
+  .cat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 12px 0 6px;
+  }
+
+  .med-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--border);
+    gap: 8px;
+  }
+
+  .med-row:last-child { border-bottom: none; }
+
+  .med-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .med-form {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .badge-ok  { background: var(--green-bg); color: var(--green-text); }
+  .badge-alt { background: var(--bg2);      color: var(--text2);      border: 0.5px solid var(--border2); }
+
+  .empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text3);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .empty strong { color: var(--text2); }
+
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text3);
+    padding: 0 16px 24px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#185fa5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Padronizados — Internação</h1>
+      <div class="header-sub">Versão 03/2026</div>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input type="search" id="busca" placeholder="Digite o nome do medicamento…" autocomplete="off" autocorrect="off" spellcheck="false" oninput="buscar(this.value)">
+    <button class="clear-btn" id="clearBtn" onclick="limpar()" aria-label="Limpar busca">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hint">
+    <div class="hint-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+    </div>
+    Digite o nome do medicamento para verificar se está padronizado e ver outras opções da mesma classe terapêutica.
+  </div>
+</main>
+
+<footer>Lista de padronizados da internação · Hospital Universitário</footer>
+
+<script>
+const MEDS = [
+  {n:"Acetazolamida 250mg",f:"Comp",c:"Diuréticos / antiglaucoma"},
+  {n:"Aciclovir 200mg",f:"Comp",c:"Antivirais"},
+  {n:"Aciclovir 250mg",f:"Inj (FA)",c:"Antivirais"},
+  {n:"Ácido acetilsalicílico 100mg",f:"Comp",c:"Antiagregantes / analgésicos"},
+  {n:"Ácido ascórbico 500mg",f:"Comp",c:"Vitaminas"},
+  {n:"Ácido ascórbico 100mg/mL 5mL",f:"Inj",c:"Vitaminas"},
+  {n:"Ácido ascórbico 200mg/mL 20mL",f:"Sol oral",c:"Vitaminas"},
+  {n:"Ácido fólico 5mg",f:"Comp",c:"Vitaminas / hematínicos"},
+  {n:"Ácido folínico 15mg",f:"Comp",c:"Vitaminas / hematínicos"},
+  {n:"Ácido folínico (leucovorina) 50mg",f:"Inj",c:"Vitaminas / hematínicos"},
+  {n:"Ácido tranexâmico 250mg",f:"Comp",c:"Hemostáticos"},
+  {n:"Ácido tranexâmico 50mg/mL 5mL",f:"Inj",c:"Hemostáticos"},
+  {n:"Ác. ursodesoxicólico 150mg",f:"Comp",c:"Hepatoprotetores"},
+  {n:"Ác. ursodesoxicólico 300mg",f:"Comp",c:"Hepatoprotetores"},
+  {n:"Ácido valproico 50mg/mL sol oral",f:"Sol oral",c:"Antiepilépticos (controlado)"},
+  {n:"Ácido valproico 250mg",f:"Comp",c:"Antiepilépticos (controlado)"},
+  {n:"Adenosina 3mg/mL 2mL",f:"Inj",c:"Antiarrítmicos"},
+  {n:"Albendazol 400mg",f:"Comp",c:"Antiparasitários"},
+  {n:"Albendazol 40mg/mL 10mL",f:"Sol oral",c:"Antiparasitários"},
+  {n:"Albumina humana 20% 50mL",f:"Inj",c:"Expansores plasmáticos"},
+  {n:"Alfaepoetina 4000UI/mL",f:"Inj",c:"Hematopoéticos"},
+  {n:"Alfaporactanto 80mg/mL 1,5mL",f:"Inj",c:"Surfactantes"},
+  {n:"Alfaporactanto 80mg/mL 3mL",f:"Inj",c:"Surfactantes"},
+  {n:"Alprostadil 20mcg",f:"Inj",c:"Vasodilatadores / urológicos"},
+  {n:"Alprostadil 500mcg",f:"Inj",c:"Vasodilatadores / urológicos"},
+  {n:"Alopurinol 100mg",f:"Comp",c:"Antigotosos"},
+  {n:"Alopurinol 300mg",f:"Comp",c:"Antigotosos"},
+  {n:"Alteplase 50mg",f:"Inj",c:"Trombolíticos"},
+  {n:"Amicacina 250mg/mL 2mL",f:"Inj",c:"Aminoglicosídeos"},
+  {n:"Amiodarona 200mg",f:"Comp",c:"Antiarrítmicos"},
+  {n:"Amiodarona 50mg/mL 3mL",f:"Inj",c:"Antiarrítmicos"},
+  {n:"Amitriptilina 25mg",f:"Comp",c:"Antidepressivos (controlado)"},
+  {n:"Amoxicilina 500mg",f:"Caps",c:"Penicilinas"},
+  {n:"Amox. + clavulanato 500+125mg",f:"Caps",c:"Penicilinas + inibidor β-lactamase"},
+  {n:"Amox. + clavulanato 250+12,5mg/mL susp",f:"Sol oral",c:"Penicilinas + inibidor β-lactamase"},
+  {n:"Amox. + clavulanato 1g+200mg",f:"Inj (FA)",c:"Penicilinas + inibidor β-lactamase"},
+  {n:"Ampicilina 1g",f:"Inj (FA)",c:"Penicilinas"},
+  {n:"Ampicilina + sulbactam 2g+1g",f:"Inj (FA)",c:"Penicilinas + inibidor β-lactamase"},
+  {n:"Anfotericina B 50mg",f:"Inj",c:"Antifúngicos"},
+  {n:"Anfotericina B complexo lipídico 5mg/mL",f:"Inj",c:"Antifúngicos"},
+  {n:"Anfotericina B lipossomal 50mg",f:"Inj",c:"Antifúngicos"},
+  {n:"Anlodipina 5mg",f:"Comp",c:"Bloqueadores de canal de cálcio"},
+  {n:"Atropina 0,25mg/mL 1mL",f:"Inj",c:"Anticolinérgicos"},
+  {n:"Atropina 0,5% sol oftal 5mL",f:"Colírio",c:"Oftalmológicos"},
+  {n:"Atropina 1% sol oftal 5mL",f:"Colírio",c:"Oftalmológicos"},
+  {n:"Atenolol 25mg",f:"Comp",c:"Betabloqueadores"},
+  {n:"Atenolol 50mg",f:"Comp",c:"Betabloqueadores"},
+  {n:"Azatioprina 50mg",f:"Comp",c:"Imunossupressores"},
+  {n:"Azitromicina 500mg",f:"Comp",c:"Macrolídeos"},
+  {n:"Azitromicina IV 500mg",f:"Inj (FA)",c:"Macrolídeos"},
+  {n:"Aztreonam 1g",f:"Inj",c:"Monobactâmicos"},
+  {n:"Azul de metileno 1% 5mL",f:"Inj",c:"Antídotos / diagnóstico"},
+  {n:"Azul de trypan 0,1%",f:"Inj",c:"Oftalmológicos"},
+  {n:"Azul patente 2,5% 2mL",f:"Inj",c:"Diagnóstico / cirúrgico"},
+  {n:"Baclofeno 10mg",f:"Comp",c:"Relaxantes musculares"},
+  {n:"Benzilpenicilina benzatina 1.200.000UI",f:"Inj (FA)",c:"Penicilinas"},
+  {n:"Benzilpenicilina potássica 5.000.000UI",f:"Inj (FA)",c:"Penicilinas"},
+  {n:"Benzilpenicilina procaína 400.000UI",f:"Inj (FA)",c:"Penicilinas"},
+  {n:"Betametasona acetato+fosfato 3+3mg/mL",f:"Inj",c:"Corticosteroides"},
+  {n:"Bicarbonato de sódio 8,4% 10mL",f:"Inj",c:"Eletrólitos / equilíbrio ácido-base"},
+  {n:"Bicarbonato de sódio 8,4% 250mL",f:"Frasco",c:"Eletrólitos / equilíbrio ácido-base"},
+  {n:"Biperideno 2mg",f:"Comp",c:"Anticolinérgicos / antiparkinsonianos (controlado)"},
+  {n:"Bisacodil 5mg",f:"Drg",c:"Laxantes"},
+  {n:"Brimonidina tartarato 2mg/mL 5mL",f:"Colírio",c:"Oftalmológicos / antiglaucoma"},
+  {n:"Bromoprida 10mg",f:"Comp",c:"Antieméticos / procinéticos"},
+  {n:"Bromoprida 5mg/mL 2mL",f:"Inj",c:"Antieméticos / procinéticos"},
+  {n:"Bromoprida 0,4% sol oral 20mL",f:"Sol oral",c:"Antieméticos / procinéticos"},
+  {n:"BSS 500mL",f:"Sol oftal",c:"Oftalmológicos"},
+  {n:"Budesonida 0,25mg 2mL",f:"Nebulização",c:"Corticosteroides inalatórios"},
+  {n:"Bupivacaína s/vaso 0,5% 20mL",f:"Inj (FA)",c:"Anestésicos locais"},
+  {n:"Bupivacaína s/vaso 0,75% 20mL",f:"Inj (FA)",c:"Anestésicos locais"},
+  {n:"Bupivacaína 5mg/mL isobárica 4mL",f:"Inj",c:"Anestésicos locais"},
+  {n:"Bupivacaína + glicose 0,5%+8% 4mL",f:"Inj",c:"Anestésicos locais"},
+  {n:"Cabergolina 0,5mg",f:"Comp",c:"Dopaminérgicos / inibidores da prolactina"},
+  {n:"Cafeína citrato 20mg/mL 1mL",f:"Inj",c:"Estimulantes respiratórios (neonatal)"},
+  {n:"Cafeína 2% sol oral 20mL",f:"Sol oral",c:"Estimulantes respiratórios (neonatal)"},
+  {n:"Calcitriol 0,25mcg",f:"Caps",c:"Vitamina D"},
+  {n:"Captopril 25mg",f:"Comp",c:"IECA"},
+  {n:"Carbonato de cálcio 500mg",f:"Comp",c:"Suplementos de cálcio"},
+  {n:"Carbamazepina 200mg",f:"Comp",c:"Antiepilépticos (controlado)"},
+  {n:"Carbamazepina susp 100mg/5mL",f:"Sol oral",c:"Antiepilépticos (controlado)"},
+  {n:"Carbacol 0,1mg/mL intra-ocular 2mL",f:"Inj",c:"Oftalmológicos"},
+  {n:"Carvedilol 3,125mg",f:"Comp",c:"Betabloqueadores"},
+  {n:"Carvedilol 12,5mg",f:"Comp",c:"Betabloqueadores"},
+  {n:"Cefazolina 1g",f:"Inj (FA)",c:"Cefalosporinas 1ª geração"},
+  {n:"Cefepima 1g sist fechado",f:"Bolsa inj",c:"Cefalosporinas 4ª geração"},
+  {n:"Cefepima 2g sist fechado",f:"Bolsa inj",c:"Cefalosporinas 4ª geração"},
+  {n:"Ceftazidima 1g",f:"Inj (FA)",c:"Cefalosporinas 3ª geração"},
+  {n:"Ceftazidima 2g + avibactam 500mg",f:"Inj (FA)",c:"Cefalosporinas + inibidor"},
+  {n:"Ceftriaxona 1g",f:"Inj (FA)",c:"Cefalosporinas 3ª geração"},
+  {n:"Cefuroxima 750mg",f:"Inj (FA)",c:"Cefalosporinas 2ª geração"},
+  {n:"Cefalexina 500mg",f:"Caps",c:"Cefalosporinas 1ª geração"},
+  {n:"Cetoprofeno 100mg IV",f:"Inj (FA)",c:"AINEs"},
+  {n:"Cetoconazol 200mg",f:"Comp",c:"Antifúngicos"},
+  {n:"Cetoconazol creme 2% 30g",f:"Pomada",c:"Antifúngicos tópicos"},
+  {n:"Ciclosporina 25mg",f:"Caps",c:"Imunossupressores"},
+  {n:"Ciclosporina 50mg",f:"Caps",c:"Imunossupressores"},
+  {n:"Ciclosporina 100mg",f:"Caps",c:"Imunossupressores"},
+  {n:"Cilostazol 50mg",f:"Comp",c:"Antiagregantes / vasodilatadores"},
+  {n:"Cilostazol 100mg",f:"Comp",c:"Antiagregantes / vasodilatadores"},
+  {n:"Ciprofloxacino 500mg",f:"Comp",c:"Fluoroquinolonas"},
+  {n:"Ciprofloxacino 2mg/mL 100mL",f:"Inj",c:"Fluoroquinolonas"},
+  {n:"Ciprofloxacino sol oftálmica",f:"Colírio",c:"Oftalmológicos / antibióticos"},
+  {n:"Cisatracúrio 2mg/mL 5mL",f:"Inj",c:"Bloqueadores neuromusculares (controlado)"},
+  {n:"Cisatracúrio 2mg/mL 10mL",f:"Inj",c:"Bloqueadores neuromusculares (controlado)"},
+  {n:"Claritromicina 500mg",f:"Comp",c:"Macrolídeos"},
+  {n:"Claritromicina 500mg IV",f:"Inj (FA)",c:"Macrolídeos"},
+  {n:"Clindamicina 300mg",f:"Caps",c:"Lincosamidas"},
+  {n:"Clindamicina 150mg/mL 4mL",f:"Inj",c:"Lincosamidas"},
+  {n:"Clonazepam 0,5mg",f:"Comp",c:"Benzodiazepínicos (controlado)"},
+  {n:"Clonazepam 2mg",f:"Comp",c:"Benzodiazepínicos (controlado)"},
+  {n:"Clonazepam 2,5mg/mL sol oral 20mL",f:"Sol oral",c:"Benzodiazepínicos (controlado)"},
+  {n:"Clonidina 0,100mg",f:"Comp",c:"Anti-hipertensivos centrais"},
+  {n:"Clonidina 0,150mg",f:"Comp",c:"Anti-hipertensivos centrais"},
+  {n:"Clonidina 0,150mg",f:"Inj",c:"Anti-hipertensivos centrais"},
+  {n:"Clopidogrel 75mg",f:"Comp",c:"Antiagregantes plaquetários"},
+  {n:"Cloroquina 150mg",f:"Comp",c:"Antimaláricos / imunomoduladores"},
+  {n:"Cloreto de potássio 10% 10mL",f:"Inj",c:"Eletrólitos"},
+  {n:"Cloreto de potássio 6% sol oral",f:"Sol oral",c:"Eletrólitos"},
+  {n:"Cloreto de sódio 0,9% 10mL",f:"Inj",c:"Eletrólitos / grandes volumes"},
+  {n:"Cloreto de sódio 20% 10mL",f:"Inj",c:"Eletrólitos"},
+  {n:"Clorpromazina 5mg/mL 5mL",f:"Inj",c:"Antipsicóticos (controlado)"},
+  {n:"Clorpromazina 40mg/mL sol oral 20mL",f:"Sol oral",c:"Antipsicóticos (controlado)"},
+  {n:"Codeína fosfato 30mg",f:"Comp",c:"Opioides (controlado)"},
+  {n:"Colchicina 0,5mg",f:"Caps",c:"Antigotosos"},
+  {n:"Colagenase 0,60U/g 30g",f:"Pomada",c:"Cicatrizantes / desbridantes"},
+  {n:"Complexo B 20mg",f:"Comp",c:"Vitaminas"},
+  {n:"Complexo B injetável 2mL",f:"Inj",c:"Vitaminas"},
+  {n:"Complexo protrombínico 500UI",f:"Inj",c:"Hemostáticos / coagulação"},
+  {n:"Contraste iodado não iônico 300mg/mL 50mL",f:"Inj",c:"Contrastes radiológicos"},
+  {n:"Daptomicina 500mg",f:"Inj (FA)",c:"Antibióticos lipopeptídeos"},
+  {n:"Deslanosídeo 0,2mg/mL 2mL",f:"Inj",c:"Glicosídeos cardíacos"},
+  {n:"Desmopressina 0,1mg/mL sol nasal",f:"Sol nasal",c:"Hormônios / hemostáticos"},
+  {n:"Dexametasona 4mg",f:"Comp",c:"Corticosteroides"},
+  {n:"Dexametasona 4mg/mL 2,5mL",f:"Inj",c:"Corticosteroides"},
+  {n:"Dexametasona 0,1% sol oftal 5mL",f:"Colírio",c:"Oftalmológicos / corticosteroides"},
+  {n:"Dexametasona creme 10g",f:"Pomada",c:"Corticosteroides tópicos"},
+  {n:"Dexclorfeniramina 2mg/5mL 100mL",f:"Sol oral",c:"Anti-histamínicos"},
+  {n:"Dexmedetomidina 100mcg/mL 2mL",f:"Inj",c:"Sedativos (controlado)"},
+  {n:"Diazepam 5mg",f:"Comp",c:"Benzodiazepínicos (controlado)"},
+  {n:"Diazepam 10mg",f:"Comp",c:"Benzodiazepínicos (controlado)"},
+  {n:"Diazepam 5mg/mL 2mL",f:"Inj",c:"Benzodiazepínicos (controlado)"},
+  {n:"Diclofenaco potássico 50mg",f:"Drg",c:"AINEs"},
+  {n:"Diclofenaco sódico 75mg/3mL",f:"Inj",c:"AINEs"},
+  {n:"Digoxina 0,25mg",f:"Comp",c:"Glicosídeos cardíacos"},
+  {n:"Difenidramina 50mg/1mL",f:"Inj",c:"Anti-histamínicos"},
+  {n:"Diltiazem 30mg",f:"Comp",c:"Bloqueadores de canal de cálcio"},
+  {n:"Diltiazem 60mg",f:"Comp",c:"Bloqueadores de canal de cálcio"},
+  {n:"Dimeticona 40mg",f:"Comp",c:"Antiflatulentos"},
+  {n:"Dipirona 500mg",f:"Comp",c:"Analgésicos / antipiréticos"},
+  {n:"Dipirona 500mg/mL 2mL",f:"Inj",c:"Analgésicos / antipiréticos"},
+  {n:"Dipirona 500mg/mL 10mL",f:"Sol oral",c:"Analgésicos / antipiréticos"},
+  {n:"Dipiridamol 10mg/2mL",f:"Inj",c:"Antiagregantes / vasodilatadores"},
+  {n:"Dobutamina 12,5mg/mL 20mL",f:"Inj",c:"Inotrópicos"},
+  {n:"Domperidona 10mg",f:"Comp",c:"Antieméticos / procinéticos"},
+  {n:"Domperidona 1mg/mL 100mL",f:"Sol oral",c:"Antieméticos / procinéticos"},
+  {n:"Dopamina 50mg/10mL",f:"Inj",c:"Vasopressores / inotrópicos"},
+  {n:"Dorzolamida 2% sol oftálmica 5mL",f:"Colírio",c:"Oftalmológicos / antiglaucoma"},
+  {n:"Doxazosina 2mg",f:"Comp",c:"Alfabloqueadores"},
+  {n:"Doxiciclina 100mg",f:"Comp",c:"Tetraciclinas"},
+  {n:"Efedrina 50mg/mL 1mL",f:"Inj",c:"Vasopressores / simpatomiméticos"},
+  {n:"Enalapril 5mg",f:"Comp",c:"IECA"},
+  {n:"Enalapril 10mg",f:"Comp",c:"IECA"},
+  {n:"Enoxaparina 20mg",f:"Inj",c:"Anticoagulantes (heparina BPM)"},
+  {n:"Enoxaparina 40mg",f:"Inj",c:"Anticoagulantes (heparina BPM)"},
+  {n:"Enoxaparina 60mg",f:"Inj",c:"Anticoagulantes (heparina BPM)"},
+  {n:"Enoxaparina 80mg",f:"Inj",c:"Anticoagulantes (heparina BPM)"},
+  {n:"Epinefrina 1mg/mL 1mL",f:"Inj",c:"Vasopressores / emergência"},
+  {n:"Eritromicina 500mg",f:"Comp",c:"Macrolídeos"},
+  {n:"Ertapenem 1g",f:"Inj (FA)",c:"Carbapenêmicos"},
+  {n:"Escetamina 50mg/mL 2mL",f:"Inj",c:"Anestésicos / sedativos (controlado)"},
+  {n:"Escetamina 50mg/mL 10mL",f:"Inj",c:"Anestésicos / sedativos (controlado)"},
+  {n:"Escopolamina 10mg",f:"Comp",c:"Antiespasmódicos"},
+  {n:"Escopolamina 20mg/mL 1mL",f:"Inj",c:"Antiespasmódicos"},
+  {n:"Esmolol 100mg/10mL",f:"Inj",c:"Betabloqueadores"},
+  {n:"Esmolol 250mg/mL 10mL",f:"Inj",c:"Betabloqueadores"},
+  {n:"Espironolactona 25mg",f:"Comp",c:"Diuréticos poupadores de potássio"},
+  {n:"Etomidato 2mg/mL 10mL",f:"Inj",c:"Anestésicos (controlado)"},
+  {n:"Fenitoína 100mg",f:"Comp",c:"Antiepilépticos (controlado)"},
+  {n:"Fenitoína 50mg/mL 5mL",f:"Inj",c:"Antiepilépticos (controlado)"},
+  {n:"Fenilefrina 10mg/mL",f:"Inj",c:"Vasopressores / simpatomiméticos"},
+  {n:"Fenilefrina 10% sol oftálmica 5mL",f:"Colírio",c:"Oftalmológicos"},
+  {n:"Fenobarbital 100mg",f:"Comp",c:"Antiepilépticos (controlado)"},
+  {n:"Fenobarbital 40mg/mL sol oral",f:"Sol oral",c:"Antiepilépticos (controlado)"},
+  {n:"Fenobarbital sódico 100mg/mL 2mL",f:"Inj",c:"Antiepilépticos (controlado)"},
+  {n:"Fenoterol 5mg/mL 20mL",f:"Nebulização",c:"Broncodilatadores β2"},
+  {n:"Fentanila 0,05mg/mL 2mL",f:"Inj",c:"Opioides (controlado)"},
+  {n:"Fentanila 50mcg/mL 5mL",f:"Inj",c:"Opioides (controlado)"},
+  {n:"Fentanila 50mcg/mL 10mL",f:"Inj",c:"Opioides (controlado)"},
+  {n:"Fibrinogênio + aprotinina + trombina",f:"Inj",c:"Hemostáticos"},
+  {n:"Filgrastima 300mcg",f:"Inj",c:"Fatores de crescimento hematopoético"},
+  {n:"Fitomenadiona 10mg/mL",f:"Inj",c:"Vitamina K / hemostáticos"},
+  {n:"Fluconazol 100mg",f:"Caps",c:"Antifúngicos"},
+  {n:"Fluconazol 150mg",f:"Caps",c:"Antifúngicos"},
+  {n:"Fluconazol 2mg/mL 100mL",f:"Inj",c:"Antifúngicos"},
+  {n:"Flumazenil 0,1mg/mL 5mL",f:"Inj",c:"Antídotos / antagonistas (controlado)"},
+  {n:"Fluoxetina 20mg",f:"Comp",c:"Antidepressivos (controlado)"},
+  {n:"Fluorescaína 1% 3mL",f:"Colírio",c:"Oftalmológicos / diagnóstico"},
+  {n:"Fluorescaína 20% 5mL",f:"Inj",c:"Oftalmológicos / diagnóstico"},
+  {n:"Fosfato ácido de potássio 2mEq/mL 10mL",f:"Inj",c:"Eletrólitos"},
+  {n:"Furosemida 40mg",f:"Comp",c:"Diuréticos de alça"},
+  {n:"Furosemida 10mg/mL 2mL",f:"Inj",c:"Diuréticos de alça"},
+  {n:"Gabapentina 300mg",f:"Comp",c:"Antiepilépticos / analgésicos (controlado)"},
+  {n:"Ganciclovir 250mg/250mL",f:"Bolsa inj",c:"Antivirais"},
+  {n:"Gentamicina 40mg/mL 2mL",f:"Inj",c:"Aminoglicosídeos"},
+  {n:"Glibenclamida 5mg",f:"Comp",c:"Antidiabéticos orais (sulfonilureias)"},
+  {n:"Glicerina 12% clister 500mL",f:"Enema",c:"Laxantes"},
+  {n:"Glicerofosfato de sódio 216mg/mL 20mL",f:"Inj",c:"Nutrição parenteral"},
+  {n:"Glicose 50% 10mL",f:"Inj",c:"Eletrólitos / hipoglicemia"},
+  {n:"Glucagon 1mg",f:"Inj",c:"Hormônios / hipoglicemia"},
+  {n:"Gluconato de cálcio 10% 10mL",f:"Inj",c:"Eletrólitos / cálcio"},
+  {n:"Haloperidol 5mg",f:"Comp",c:"Antipsicóticos (controlado)"},
+  {n:"Haloperidol 5mg/mL 1mL",f:"Inj",c:"Antipsicóticos (controlado)"},
+  {n:"Haloperidol 2mg/mL sol oral 20mL",f:"Sol oral",c:"Antipsicóticos (controlado)"},
+  {n:"Heparina sódica 5000UI/mL 5mL",f:"Inj (FA)",c:"Anticoagulantes"},
+  {n:"Heparina subcutânea 5000UI/0,25mL",f:"Inj",c:"Anticoagulantes"},
+  {n:"Hidralazina 25mg",f:"Drg",c:"Vasodilatadores diretos"},
+  {n:"Hidralazina 50mg",f:"Drg",c:"Vasodilatadores diretos"},
+  {n:"Hidralazina 20mg/mL 1mL",f:"Inj",c:"Vasodilatadores diretos"},
+  {n:"Hidroclorotiazida 25mg",f:"Comp",c:"Diuréticos tiazídicos"},
+  {n:"Hidrocortisona 100mg",f:"Inj (FA)",c:"Corticosteroides"},
+  {n:"Hidrocortisona 500mg",f:"Inj (FA)",c:"Corticosteroides"},
+  {n:"Hidroxicloroquina 400mg",f:"Comp",c:"Antimaláricos / imunomoduladores"},
+  {n:"Hidroxizina 25mg",f:"Caps",c:"Anti-histamínicos / ansiolíticos"},
+  {n:"Hidróxido férrico sacarato 100mg/5mL",f:"Inj",c:"Suplementos de ferro IV"},
+  {n:"Hipromelose 0,3% + dextrana 0,1% 15mL",f:"Colírio",c:"Oftalmológicos / lágrima artificial"},
+  {n:"Ibuprofeno 50mg/mL 30mL",f:"Sol oral",c:"AINEs"},
+  {n:"Imunoglobulina anti-timócitos 25mg",f:"Inj",c:"Imunossupressores"},
+  {n:"Imunoglobulina anti-Rho(D) 250mcg",f:"Inj",c:"Imunoglobulinas"},
+  {n:"Imunoglobulina humana 5g",f:"Inj",c:"Imunoglobulinas"},
+  {n:"Insulina NPH 100UI/mL 10mL",f:"Inj",c:"Insulinas"},
+  {n:"Insulina regular 100UI/mL 10mL",f:"Inj",c:"Insulinas"},
+  {n:"Insulina lispro 100UI/mL 10mL",f:"Inj",c:"Insulinas"},
+  {n:"Insulina glargina 100UI/mL",f:"Inj",c:"Insulinas"},
+  {n:"Ipratrópio 0,25mg/mL 20mL",f:"Nebulização",c:"Broncodilatadores anticolinérgicos"},
+  {n:"Isossorbida dinitrato 10mg",f:"Comp",c:"Nitratos"},
+  {n:"Isossorbida dinitrato 5mg sublingual",f:"Comp",c:"Nitratos"},
+  {n:"Isossorbida mononitrato 20mg",f:"Comp",c:"Nitratos"},
+  {n:"Isossorbida mononitrato 10mg/mL 1mL",f:"Inj",c:"Nitratos"},
+  {n:"Itraconazol 100mg",f:"Caps",c:"Antifúngicos"},
+  {n:"Ivermectina 6mg",f:"Comp",c:"Antiparasitários"},
+  {n:"Lactulose xarope 667mg/mL 120mL",f:"Sol oral",c:"Laxantes"},
+  {n:"Levetiracetam",f:"Comp/Inj",c:"Antiepilépticos (controlado)"},
+  {n:"Levofloxacino 500mg",f:"Comp",c:"Fluoroquinolonas"},
+  {n:"Levofloxacino 500mg sol inj 100mL",f:"Inj",c:"Fluoroquinolonas"},
+  {n:"Levomepromazina sol oral 4% 20mL",f:"Sol oral",c:"Antipsicóticos (controlado)"},
+  {n:"Levosimendano 2,5mg/mL 5mL",f:"Inj",c:"Inotrópicos"},
+  {n:"Levotiroxina 25mcg",f:"Comp",c:"Hormônios tireoidianos"},
+  {n:"Levotiroxina 50mcg",f:"Comp",c:"Hormônios tireoidianos"},
+  {n:"Levotiroxina 100mcg",f:"Comp",c:"Hormônios tireoidianos"},
+  {n:"Lidocaína + epinefrina 2%+1:50.000 1,8mL",f:"Tubete",c:"Anestésicos locais"},
+  {n:"Lidocaína 2% 1,8mL s/vaso",f:"Tubete",c:"Anestésicos locais"},
+  {n:"Lidocaína 2% 20mL",f:"Inj (Frasco)",c:"Anestésicos locais"},
+  {n:"Lidocaína 2% 5mL",f:"Inj (Amp)",c:"Anestésicos locais"},
+  {n:"Lidocaína 10% spray 50mL",f:"Spray",c:"Anestésicos locais"},
+  {n:"Lidocaína gel 2% 10mL",f:"Gel",c:"Anestésicos locais"},
+  {n:"Lidocaína 2% geleia 30g",f:"Pomada",c:"Anestésicos locais tópicos"},
+  {n:"Linezolida 2mg/mL 300mL",f:"Bolsa inj",c:"Oxazolidinonas"},
+  {n:"Loperamida 2mg",f:"Comp",c:"Antidiarreicos"},
+  {n:"Loratadina 10mg",f:"Comp",c:"Anti-histamínicos"},
+  {n:"Losartana 25mg",f:"Comp",c:"BRA"},
+  {n:"Losartana 50mg",f:"Comp",c:"BRA"},
+  {n:"Manitol 20% 250mL",f:"Frasco",c:"Diuréticos osmóticos"},
+  {n:"Mebendazol 100mg",f:"Comp",c:"Antiparasitários"},
+  {n:"Meropenem 1g",f:"Inj (FA)",c:"Carbapenêmicos"},
+  {n:"Meropenem 500mg",f:"Inj (FA)",c:"Carbapenêmicos"},
+  {n:"Mesna 400mg/mL",f:"Inj",c:"Uroprotores"},
+  {n:"Metadona 5mg",f:"Comp",c:"Opioides (controlado)"},
+  {n:"Metadona 10mg",f:"Comp",c:"Opioides (controlado)"},
+  {n:"Metformina 500mg",f:"Comp",c:"Antidiabéticos orais (biguanidas)"},
+  {n:"Metformina 850mg",f:"Comp",c:"Antidiabéticos orais (biguanidas)"},
+  {n:"Metildopa 250mg",f:"Comp",c:"Anti-hipertensivos centrais"},
+  {n:"Metildopa 500mg",f:"Comp",c:"Anti-hipertensivos centrais"},
+  {n:"Metilergometrina 0,125mg",f:"Comp",c:"Uterotônicos"},
+  {n:"Metilergometrina 0,2mg/mL 1mL",f:"Inj",c:"Uterotônicos"},
+  {n:"Metilprednisolona 125mg",f:"Inj (FA)",c:"Corticosteroides"},
+  {n:"Metilprednisolona 500mg",f:"Inj (FA)",c:"Corticosteroides"},
+  {n:"Metilprednisolona acetato 40mg/mL",f:"Inj",c:"Corticosteroides"},
+  {n:"Metoclopramida 10mg",f:"Comp",c:"Antieméticos / procinéticos"},
+  {n:"Metoclopramida 5mg/mL 2mL",f:"Inj",c:"Antieméticos / procinéticos"},
+  {n:"Metoclopramida 4mg/mL 10mL",f:"Sol oral",c:"Antieméticos / procinéticos"},
+  {n:"Metoprolol 1mg/mL 5mL",f:"Inj",c:"Betabloqueadores"},
+  {n:"Metronidazol 250mg",f:"Comp",c:"Antibióticos / antiprotozoários"},
+  {n:"Metronidazol 5mg/mL 100mL",f:"Inj",c:"Antibióticos / antiprotozoários"},
+  {n:"Metronidazol gel vaginal 100mg/g 50g",f:"Gel vaginal",c:"Antibióticos tópicos"},
+  {n:"Micafungina 100mg",f:"Inj",c:"Antifúngicos (equinocandinas)"},
+  {n:"Micofenolato mofetil 500mg",f:"Comp",c:"Imunossupressores"},
+  {n:"Midazolam 15mg",f:"Comp",c:"Benzodiazepínicos (controlado)"},
+  {n:"Midazolam 2mg/mL sol oral 10mL",f:"Sol oral",c:"Benzodiazepínicos (controlado)"},
+  {n:"Midazolam 5mg/mL 3mL",f:"Inj",c:"Benzodiazepínicos (controlado)"},
+  {n:"Midazolam 5mg/mL 5mL",f:"Inj",c:"Benzodiazepínicos (controlado)"},
+  {n:"Midazolam 5mg/mL 10mL",f:"Inj",c:"Benzodiazepínicos (controlado)"},
+  {n:"Milrinona 1mg/mL 10mL",f:"Inj",c:"Inotrópicos"},
+  {n:"Misoprostol 25mcg",f:"Comp",c:"Prostaglandinas (controlado)"},
+  {n:"Misoprostol 200mcg",f:"Comp",c:"Prostaglandinas (controlado)"},
+  {n:"Morfina 0,2mg/mL 1mL",f:"Inj",c:"Opioides (controlado)"},
+  {n:"Morfina 1mg/mL 2mL",f:"Inj",c:"Opioides (controlado)"},
+  {n:"Morfina 10mg/mL 1mL",f:"Inj",c:"Opioides (controlado)"},
+  {n:"Morfina 10mg",f:"Comp",c:"Opioides (controlado)"},
+  {n:"Morfina 30mg",f:"Comp",c:"Opioides (controlado)"},
+  {n:"Moxifloxacino 400mg",f:"Comp",c:"Fluoroquinolonas"},
+  {n:"Moxifloxacino 400mg/250mL bolsa",f:"Inj",c:"Fluoroquinolonas"},
+  {n:"Moxifloxacino colírio 0,5%",f:"Colírio",c:"Oftalmológicos / antibióticos"},
+  {n:"Mupirocina creme 20mg/g 15g",f:"Pomada",c:"Antibióticos tópicos"},
+  {n:"Multivitaminas sol oral gotas 20mL",f:"Sol oral",c:"Vitaminas"},
+  {n:"Nalbufina 10mg/mL 1mL",f:"Inj",c:"Opioides (controlado)"},
+  {n:"Naloxona 0,4mg/mL 1mL",f:"Inj",c:"Antídotos / antagonistas opioides"},
+  {n:"Neomicina + bacitracina 15g",f:"Pomada",c:"Antibióticos tópicos"},
+  {n:"Neostigmina 0,5mg/mL 1mL",f:"Inj",c:"Inibidores da colinesterase"},
+  {n:"Nifedipina 10mg",f:"Comp",c:"Bloqueadores de canal de cálcio"},
+  {n:"Nifedipina 20mg retard",f:"Comp",c:"Bloqueadores de canal de cálcio"},
+  {n:"Nimodipino 30mg",f:"Comp",c:"Bloqueadores de canal de cálcio"},
+  {n:"Nistatina 100.000UI/mL 50mL",f:"Sol oral",c:"Antifúngicos"},
+  {n:"Nistatina 25.000UI/g creme vaginal 60g",f:"Creme",c:"Antifúngicos tópicos"},
+  {n:"Nitrofurantoína 100mg",f:"Caps",c:"Antibióticos urinários"},
+  {n:"Nitroglicerina 5mg/mL 5mL",f:"Inj",c:"Nitratos"},
+  {n:"Nitroglicerina 5mg/mL 10mL",f:"Inj",c:"Nitratos"},
+  {n:"Nitroprussiato de sódio 50mg",f:"Inj (FA)",c:"Vasodilatadores diretos"},
+  {n:"Norepinefrina 2mg/mL 4mL",f:"Inj",c:"Vasopressores"},
+  {n:"Octreotida 0,1mg/mL 1mL",f:"Inj",c:"Análogos da somatostatina"},
+  {n:"Octreotida 0,5mg/mL 1mL",f:"Inj",c:"Análogos da somatostatina"},
+  {n:"Ocitocina 5UI/mL 1mL",f:"Inj",c:"Uterotônicos"},
+  {n:"Oleato de monoetanolamina 5% 2mL",f:"Inj",c:"Esclerosantes"},
+  {n:"Óleo de silicone 5.000cP 8mL",f:"Sol oftal",c:"Oftalmológicos"},
+  {n:"Óleo mineral puro 100mL",f:"Sol oral",c:"Laxantes"},
+  {n:"Omeprazol 20mg",f:"Caps",c:"Inibidores da bomba de prótons"},
+  {n:"Omeprazol 40mg",f:"Inj (FA)",c:"Inibidores da bomba de prótons"},
+  {n:"Ondansetrona 8mg",f:"Comp",c:"Antieméticos (antagonistas 5-HT3)"},
+  {n:"Ondansetrona 2mg/mL 4mL",f:"Inj",c:"Antieméticos (antagonistas 5-HT3)"},
+  {n:"Oseltamivir 30mg",f:"Comp",c:"Antivirais (influenza)"},
+  {n:"Oseltamivir 45mg",f:"Comp",c:"Antivirais (influenza)"},
+  {n:"Oseltamivir 75mg",f:"Comp",c:"Antivirais (influenza)"},
+  {n:"Oxacilina 500mg",f:"Inj (FA)",c:"Penicilinas resistentes à penicilinase"},
+  {n:"Oxibuprocaína 4mg/mL 10mL",f:"Colírio",c:"Oftalmológicos / anestésicos"},
+  {n:"Óxido de zinco + vitamina pomada 45g",f:"Pomada",c:"Dermatológicos tópicos"},
+  {n:"Paracetamol 500mg",f:"Comp",c:"Analgésicos / antipiréticos"},
+  {n:"Paracetamol 200mg/mL 15mL",f:"Sol oral",c:"Analgésicos / antipiréticos"},
+  {n:"Permetrina 1%",f:"Loção",c:"Antiparasitários tópicos"},
+  {n:"Permetrina 5%",f:"Loção",c:"Antiparasitários tópicos"},
+  {n:"Pilocarpina 2% 5mL",f:"Colírio",c:"Oftalmológicos"},
+  {n:"Piridostigmina 60mg",f:"Comp",c:"Inibidores da colinesterase"},
+  {n:"Piridoxina 40mg (vitamina B6)",f:"Comp",c:"Vitaminas"},
+  {n:"Pirimetamina 25mg",f:"Comp",c:"Antiparasitários / antiprotozoários"},
+  {n:"Piperacilina + tazobactam 4g+500mg",f:"Inj (FA)",c:"Penicilinas + inibidor β-lactamase"},
+  {n:"Polimixina B 500.000UI",f:"Inj (FA)",c:"Polimixinas"},
+  {n:"Poliestirenossulfonato de cálcio 900mg/g",f:"Sol oral",c:"Quelantes de potássio"},
+  {n:"Prednisona 5mg",f:"Comp",c:"Corticosteroides"},
+  {n:"Prednisona 20mg",f:"Comp",c:"Corticosteroides"},
+  {n:"Prilocaína + felipressina 1,8mL",f:"Tubete",c:"Anestésicos locais"},
+  {n:"Prometazina 25mg",f:"Comp",c:"Anti-histamínicos / antieméticos"},
+  {n:"Prometazina 25mg/mL 2mL",f:"Inj",c:"Anti-histamínicos / antieméticos"},
+  {n:"Propiltiouracil 100mg",f:"Comp",c:"Antitireoidianos"},
+  {n:"Propofol 1% 20mL",f:"Inj",c:"Anestésicos / sedativos (controlado)"},
+  {n:"Propranolol 40mg",f:"Comp",c:"Betabloqueadores"},
+  {n:"Protamina 1% 5mL",f:"Inj",c:"Antídotos / antagonistas de heparina"},
+  {n:"Rasburicase 1,5mg",f:"Inj",c:"Uricosúricos / oncologia"},
+  {n:"Rifampicina 300mg",f:"Comp",c:"Antimicobacterianos"},
+  {n:"Risperidona 1mg",f:"Comp",c:"Antipsicóticos (controlado)"},
+  {n:"Risperidona 2mg",f:"Comp",c:"Antipsicóticos (controlado)"},
+  {n:"Rocurônio 10mg/mL 5mL",f:"Inj",c:"Bloqueadores neuromusculares (controlado)"},
+  {n:"Ropivacaína 1% 20mL",f:"Inj",c:"Anestésicos locais"},
+  {n:"Saccharomyces boulardii 100mg",f:"Comp",c:"Probióticos"},
+  {n:"Sais para reidratação oral",f:"Envelope",c:"Reidratação oral"},
+  {n:"Salbutamol 0,5mg/mL 1mL",f:"Inj",c:"Broncodilatadores β2"},
+  {n:"Salbutamol 100mcg 200 doses",f:"Inalador",c:"Broncodilatadores β2"},
+  {n:"Sildenafila 25mg",f:"Comp",c:"Inibidores da fosfodiesterase-5"},
+  {n:"Sildenafila 50mg",f:"Comp",c:"Inibidores da fosfodiesterase-5"},
+  {n:"Simeticona 75mg/mL 10mL",f:"Sol oral",c:"Antiflatulentos"},
+  {n:"Sinvastatina 20mg",f:"Comp",c:"Estatinas"},
+  {n:"Sugamadex 100mg/2mL",f:"Inj",c:"Antagonistas de bloqueadores neuromusculares"},
+  {n:"Sulfadiazina 500mg",f:"Comp",c:"Sulfonamidas"},
+  {n:"Sulfadiazina de prata 50g",f:"Pomada",c:"Antibióticos tópicos"},
+  {n:"Sulfametoxazol + trimetoprim 400+80mg",f:"Comp",c:"Sulfonamidas + diaminopirimidina"},
+  {n:"Sulfametoxazol + trimetoprim 400+80mg IV",f:"Inj",c:"Sulfonamidas + diaminopirimidina"},
+  {n:"Sulfametoxazol + trimetoprim susp oral",f:"Sol oral",c:"Sulfonamidas + diaminopirimidina"},
+  {n:"Sulfassalazina 500mg",f:"Comp",c:"Aminossalicilatos / imunossupressores"},
+  {n:"Sulfato de magnésio 10% 10mL",f:"Inj",c:"Eletrólitos / anticonvulsivantes"},
+  {n:"Sulfato de magnésio 50% 10mL",f:"Inj",c:"Eletrólitos / anticonvulsivantes"},
+  {n:"Sulfato ferroso 40mg",f:"Drg",c:"Suplementos de ferro oral"},
+  {n:"Sulfato ferroso 25mg/mL gotas 30mL",f:"Sol oral",c:"Suplementos de ferro oral"},
+  {n:"Suxametônio 100mg",f:"Inj",c:"Bloqueadores neuromusculares (controlado)"},
+  {n:"Teicoplanina 400mg",f:"Inj (FA)",c:"Glicopeptídeos"},
+  {n:"Terlipressina 1mg",f:"Inj (FA)",c:"Vasopressores / hepatologia"},
+  {n:"Tiabendazol 500mg",f:"Comp",c:"Antiparasitários"},
+  {n:"Tiamina 300mg",f:"Comp",c:"Vitaminas"},
+  {n:"Tiamina 100mg/mL 1mL",f:"Inj",c:"Vitaminas"},
+  {n:"Tigeciclina 50mg",f:"Inj (FA)",c:"Glicilciclinas"},
+  {n:"Timolol 0,5% sol oftal 5mL",f:"Colírio",c:"Oftalmológicos / antiglaucoma"},
+  {n:"Tiopental sódico 0,5g",f:"Inj",c:"Anestésicos (controlado)"},
+  {n:"Tobramicina 0,3% colírio 5mL",f:"Colírio",c:"Oftalmológicos / antibióticos"},
+  {n:"Topiramato 25mg",f:"Comp",c:"Antiepilépticos (controlado)"},
+  {n:"Topiramato 50mg",f:"Comp",c:"Antiepilépticos (controlado)"},
+  {n:"Topiramato 100mg",f:"Comp",c:"Antiepilépticos (controlado)"},
+  {n:"Toxina botulínica 100UI",f:"Inj",c:"Toxinas / neurológico"},
+  {n:"Toxina botulínica 500U",f:"Inj",c:"Toxinas / neurológico"},
+  {n:"Tramadol 50mg",f:"Comp",c:"Opioides fracos (controlado)"},
+  {n:"Tramadol 50mg/mL 1mL",f:"Inj",c:"Opioides fracos (controlado)"},
+  {n:"Tramadol 50mg/mL 2mL",f:"Inj",c:"Opioides fracos (controlado)"},
+  {n:"Tretinoína 10mg",f:"Caps",c:"Retinoides / oncologia"},
+  {n:"Triancinolona 40mg/mL 1mL intravítrea",f:"Inj",c:"Oftalmológicos / corticosteroides"},
+  {n:"Tropicamida 1% sol oft 5mL",f:"Colírio",c:"Oftalmológicos"},
+  {n:"Ureia 10% creme 50g",f:"Creme",c:"Emolientes dermatológicos"},
+  {n:"Valganciclovir 450mg",f:"Comp",c:"Antivirais"},
+  {n:"Vancomicina 500mg",f:"Inj (FA)",c:"Glicopeptídeos"},
+  {n:"Varfarina 5mg",f:"Comp",c:"Anticoagulantes orais"},
+  {n:"Vasopressina 20UI/mL 1mL",f:"Inj",c:"Vasopressores"},
+  {n:"Vaselina sólida 30g",f:"Pomada",c:"Emolientes"},
+  {n:"Verapamil 80mg",f:"Comp",c:"Bloqueadores de canal de cálcio"},
+  {n:"Vigabatrina 500mg",f:"Comp",c:"Antiepilépticos (controlado)"},
+  {n:"Vitamina B12 cianocobalamina 5mg/2mL",f:"Inj",c:"Vitaminas"},
+  {n:"Voriconazol 200mg",f:"Comp",c:"Antifúngicos"},
+  {n:"Voriconazol 200mg",f:"Inj",c:"Antifúngicos"},
+];
+
+function norm(s) {
+  return s.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 ]/g, " ");
+}
+
+function buscar(q) {
+  const cb = document.getElementById("clearBtn");
+  cb.classList.toggle("show", q.length > 0);
+
+  const main = document.getElementById("main");
+  q = norm(q.trim());
+  if (q.length < 2) {
+    main.innerHTML = `<div class="hint"><div class="hint-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>Digite o nome do medicamento para verificar se está padronizado e ver outras opções da mesma classe terapêutica.</div>`;
+    return;
+  }
+
+  const words = q.split(/\s+/).filter(w => w.length > 1);
+  const matched = MEDS.filter(m => {
+    const nm = norm(m.n);
+    return words.every(w => nm.includes(w));
+  });
+
+  if (matched.length === 0) {
+    main.innerHTML = `<div class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 12px;display:block;color:var(--text3)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><strong>Não encontrado na lista padronizada</strong><br><br>Este medicamento pode não estar padronizado para a internação.<br>Considere solicitar justificativa para uso de não padronizado.</div>`;
+    return;
+  }
+
+  // Group matched by category
+  const catMap = {};
+  matched.forEach(m => {
+    if (!catMap[m.c]) catMap[m.c] = [];
+    catMap[m.c].push(m);
+  });
+
+  // Build same-class alternatives
+  const matchedCats = [...new Set(matched.map(m => m.c))];
+  const alts = MEDS.filter(m =>
+    matchedCats.includes(m.c) &&
+    !matched.find(x => x.n === m.n && x.f === m.f)
+  );
+  const altMap = {};
+  alts.forEach(m => {
+    if (!altMap[m.c]) altMap[m.c] = [];
+    altMap[m.c].push(m);
+  });
+
+  let html = "";
+
+  // Found card
+  html += `<div class="card">
+    <div class="card-header">
+      <div class="card-header-icon icon-green">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b6d11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <span class="card-header-title">Padronizado</span>
+      <span class="card-header-count">${matched.length} resultado${matched.length > 1 ? "s" : ""}</span>
+    </div>`;
+
+  for (const cat in catMap) {
+    html += `<div class="cat-section"><div class="cat-label">${cat}</div>`;
+    catMap[cat].forEach(m => {
+      html += `<div class="med-row">
+        <div>
+          <div class="med-name">${m.n}</div>
+          <div class="med-form">${m.f}</div>
+        </div>
+        <span class="badge badge-ok">padronizado</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `</div>`;
+
+  // Alternatives card
+  if (Object.keys(altMap).length > 0) {
+    html += `<div class="card">
+      <div class="card-header">
+        <div class="card-header-icon icon-blue">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#185fa5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </div>
+        <span class="card-header-title">Outras opções da mesma classe</span>
+      </div>`;
+
+    for (const cat in altMap) {
+      html += `<div class="cat-section"><div class="cat-label">${cat}</div>`;
+      altMap[cat].forEach(m => {
+        html += `<div class="med-row">
+          <div>
+            <div class="med-name">${m.n}</div>
+            <div class="med-form">${m.f}</div>
+          </div>
+          <span class="badge badge-alt">alternativa</span>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+
+  main.innerHTML = html;
+}
+
+function limpar() {
+  const input = document.getElementById("busca");
+  input.value = "";
+  buscar("");
+  input.focus();
+}
+</script>
+</body>
+</html>
